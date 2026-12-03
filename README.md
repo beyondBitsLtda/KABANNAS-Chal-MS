@@ -9,6 +9,10 @@ Nova versão do site de hospedagem (antigo **KABANNAS Chalé MS**) com a identid
 Não precisa instalar nada. Basta abrir o `index.html` no navegador (Edge, Chrome, Firefox ou Safari).
 Para publicar, envie a pasta inteira para qualquer hospedagem estática (GitHub Pages, Netlify, Vercel etc.).
 
+### Site no ar (GitHub Pages)
+
+<https://beyondbitsltda.github.io/KABANNAS-Chal-MS/> — publicado a partir da branch `main` (raiz do repositório). Cada push na `main` atualiza o site em cerca de 1 minuto. O arquivo `.nojekyll` faz o Pages servir os arquivos como estão.
+
 ### Versão publicada (prévia no claude.ai)
 
 A prévia está em <https://claude.ai/artifact/7NhxiBb4MzCdDRe2tzEC9u> e começa visível só para o dono, que decide com quem compartilhar.
