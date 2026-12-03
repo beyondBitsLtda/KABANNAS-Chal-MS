@@ -55,6 +55,14 @@
         unit: 'por casal, por manhã',
         desc: 'Pó de café, cappuccino, sachês de açúcar, suco de laranja e croissants fresquinhos, assados na hora pelo próprio hóspede.',
         image: img('1555507036-ab1f4038808a', 400, 400)
+      },
+      horse: {
+        id: 'cavalo',
+        name: 'Passeio a cavalo',
+        price: null,                 // null = valor a combinar com a equipe
+        unit: 'valor a combinar',
+        desc: 'Passeio guiado pelos campos ao entardecer, no ritmo de vocês. A equipe confirma horário e valor pelo WhatsApp.',
+        image: 'assets/img/cavalos/cavalo-rosilho.jpg'
       }
     },
 
@@ -72,7 +80,10 @@
         id: 'san-francisco',
         name: 'Chalé San Francisco',
         type: 'Chalé',
-        icon: 'i-home',
+        category: 'Cabana premium',
+        tagline: 'Conforto, natureza e privacidade.',
+        cover: { id: '1601918774946-25832a4be0d6', alt: 'Cabana A-frame iluminada entre pinheiros ao anoitecer' },
+        icon: 'mark-akaya',
         price: 760,
         promoPrice: 660,
         checkin: '18h',
@@ -98,6 +109,9 @@
         id: 'pyramid',
         name: 'Glamping Pyramid',
         type: 'Glamping',
+        category: 'Glamping',
+        tagline: 'Uma noite mágica sob as estrelas.',
+        cover: { id: '1537905569824-f89f14cceb68', alt: 'Tenda iluminada sob o céu estrelado' },
         icon: 'i-pyramid',
         price: 790,
         promoPrice: 680,
@@ -123,7 +137,10 @@
         id: 'cabana-mata',
         name: 'Cabana da Mata',
         type: 'Cabana',
-        icon: 'i-leaf',
+        category: 'Banheira & hidro',
+        tagline: 'Relaxamento com vista exclusiva para a mata.',
+        cover: { id: '1600566752355-35792bedcfea', alt: 'Banheira diante de uma janela aberta para as árvores' },
+        icon: 'i-bath',
         price: 890,
         promoPrice: 790,
         checkin: '16h',
@@ -147,18 +164,19 @@
       }
     ],
 
+    // Galeria: "id" = foto do Unsplash; "src" = arquivo local (fotos reais da casa)
     gallery: [
       { id: '1601918774946-25832a4be0d6', alt: 'Cabana A-frame entre pinheiros', w: 900, h: 1200 },
+      { src: 'assets/img/cavalos/cavalo-rosilho.jpg', alt: 'Cavalo rosilho pastando ao entardecer', w: 900, h: 1200 },
+      { id: '1447752875215-b2761acb3c5d', alt: 'Passarela de madeira entrando na mata', w: 900, h: 640 },
       { id: '1611892440504-42a792e24d32', alt: 'Suíte em madeira com vista para o jardim', w: 900, h: 640 },
-      { id: '1504280390367-361c6d9f38f4', alt: 'A mata vista de dentro do glamping', w: 900, h: 1100 },
+      { id: '1517824806704-9040b037703b', alt: 'Glamping sob a Via Láctea', w: 900, h: 1100 },
       { id: '1600566752355-35792bedcfea', alt: 'Banheira com janela para as árvores', w: 900, h: 640 },
-      { id: '1444703686981-a3abbc4d4fe3', alt: 'Via Láctea sobre a mata', w: 900, h: 1200 },
+      { src: 'assets/img/cavalos/cavalo-palomino-entardecer.jpg', alt: 'Cavalo palomino ao pôr do sol, ao lado do picadeiro', w: 900, h: 1200 },
+      { id: '1432405972618-c60b0225b8f9', alt: 'Cachoeira de água cristalina', w: 900, h: 640 },
+      { id: '1585320806297-9794b3e4eeae', alt: 'Caminho de jardim florido', w: 900, h: 1100 },
       { id: '1525113990976-399835c43838', alt: 'Cabana iluminada ao anoitecer', w: 900, h: 700 },
-      { id: '1439066615861-d1af74d74000', alt: 'Deque à beira do lago', w: 900, h: 640 },
-      { id: '1474722883778-792e7990302f', alt: 'Taça de vinho e uvas', w: 900, h: 1100 },
-      { id: '1595521624992-48a59aef95e3', alt: 'Chalé com varanda na floresta', w: 900, h: 700 },
-      { id: '1590490360182-c33d57733427', alt: 'Quarto aconchegante com poltrona', w: 900, h: 1100 },
-      { id: '1475483768296-6163e08872a1', alt: 'Fogueira na noite', w: 900, h: 640 },
+      { id: '1474722883778-792e7990302f', alt: 'Taça de vinho e uvas', w: 900, h: 900 },
       { id: '1555507036-ab1f4038808a', alt: 'Croissants fresquinhos do kit café', w: 900, h: 760 }
     ]
   };

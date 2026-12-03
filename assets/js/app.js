@@ -181,87 +181,39 @@
     $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
     $$('[data-breakfast-price]').forEach(function (el) { el.textContent = brl(cfg.extras.breakfast.price, true); });
 
-    var mapBtn = $('[data-map-load]');
-    if (mapBtn) {
-      mapBtn.addEventListener('click', function () {
-        var frame = document.createElement('iframe');
-        frame.src = 'https://www.google.com/maps?q=' + encodeURIComponent(cfg.contact.mapsQuery) + '&output=embed';
-        frame.title = 'Mapa com a localização da ' + cfg.brand.name;
-        frame.loading = 'lazy';
-        frame.referrerPolicy = 'no-referrer-when-downgrade';
-        mapBtn.replaceWith(frame);
-      });
-    }
   }
 
   /* ---------------- Acomodações ---------------- */
-  function carouselHTML(stay, w, ratio) {
-    var imgs = stay.images.map(function (im, i) {
-      return '<img src="' + A.img(im.id, w, Math.round(w * ratio)) + '" srcset="' + A.srcset(im.id, ratio) +
-        '" sizes="(max-width: 640px) 100vw, (max-width: 1180px) 50vw, 400px" alt="' + esc(im.alt) + '" loading="lazy" draggable="false"' +
-        (i ? ' aria-hidden="true"' : '') + '>';
-    }).join('');
-    var dots = stay.images.map(function (_, i) { return '<span' + (i ? '' : ' class="is-active"') + '></span>'; }).join('');
-    return '<div class="carousel-track" tabindex="-1">' + imgs + '</div>' +
-      '<button class="carousel-btn carousel-btn--prev" type="button" aria-label="Foto anterior">' + icon('i-chevron-left') + '</button>' +
-      '<button class="carousel-btn carousel-btn--next" type="button" aria-label="Próxima foto">' + icon('i-chevron-right') + '</button>' +
-      '<div class="carousel-dots" aria-hidden="true">' + dots + '</div>';
-  }
-
-  function initCarousel(root) {
-    var track = $('.carousel-track', root);
-    var dots = $$('.carousel-dots span', root);
-    var imgs = $$('img', track);
-    var count = imgs.length;
-    var ticking = false;
-
-    function index() { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); }
-    function update() {
-      var i = index();
-      dots.forEach(function (d, n) { d.classList.toggle('is-active', n === i); });
-      imgs.forEach(function (im, n) { if (n === i) im.removeAttribute('aria-hidden'); else im.setAttribute('aria-hidden', 'true'); });
-      ticking = false;
-    }
-    function go(i) {
-      var target = (i + count) % count;
-      track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
-    }
-    track.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    $('.carousel-btn--prev', root).addEventListener('click', function () { go(index() - 1); });
-    $('.carousel-btn--next', root).addEventListener('click', function () { go(index() + 1); });
+  /** Lista de fotos de uma acomodação, com a capa primeiro (sem repetir). */
+  function stayPhotos(s) {
+    var list = s.cover ? [s.cover] : [];
+    s.images.forEach(function (im) { if (!s.cover || im.id !== s.cover.id) list.push(im); });
+    return list;
   }
 
   function renderStays() {
     var grid = $('[data-stays]');
     if (!grid) return;
     grid.innerHTML = cfg.stays.map(function (s, i) {
+      var cover = stayPhotos(s)[0];
       return '' +
         '<article class="stay-card" data-reveal style="--d:' + i + '">' +
-          '<div class="stay-media">' + carouselHTML(s, 800, 1.08) +
-            '<span class="stay-tag">' + icon(s.icon) + esc(s.type) + '</span>' +
+          '<button class="stay-media" type="button" data-details="' + s.id + '" aria-label="Ver fotos e detalhes: ' + esc(s.name) + '">' +
+            '<img src="' + A.img(cover.id, 900, 680) + '" srcset="' + A.srcset(cover.id, 0.76) + '" sizes="(max-width: 640px) 100vw, (max-width: 1180px) 50vw, 400px" alt="' + esc(cover.alt) + '" loading="lazy">' +
+            '<span class="stay-cat">' + esc(s.category || s.type) + '</span>' +
+            '<span class="stay-from">a partir de <strong>' + brl(s.promoPrice, true) + '</strong>/noite</span>' +
+          '</button>' +
+          '<div class="stay-bar">' +
+            '<span class="stay-icon">' + icon(s.icon) + '</span>' +
+            '<div class="stay-info"><h3 class="stay-name">' + esc(s.name) + '</h3><p>' + esc(s.tagline || s.short) + '</p></div>' +
+            '<button class="stay-go" type="button" data-details="' + s.id + '" aria-label="Ver detalhes: ' + esc(s.name) + '">' + icon('i-chevron-right') + '</button>' +
           '</div>' +
-          '<div class="stay-body">' +
-            '<h3 class="stay-name">' + esc(s.name) + '</h3>' +
-            '<p class="stay-desc">' + esc(s.short) + '</p>' +
-            '<ul class="chips" role="list">' + s.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
-            '<div class="stay-times">' +
-              '<span>' + icon('i-login') + 'Check-in ' + esc(s.checkin) + '</span>' +
-              '<span>' + icon('i-logout') + 'Check-out ' + esc(s.checkout) + '</span>' +
-            '</div>' +
-            '<div class="stay-price">' +
-              '<div class="price-col"><small>Sex a dom</small><strong>' + brl(s.price, true) + '</strong></div>' +
-              '<div class="price-col price-col--promo"><small>Seg a qui</small><strong>' + brl(s.promoPrice, true) + '</strong></div>' +
-            '</div>' +
-            '<div class="stay-actions">' +
-              '<button class="btn btn-ghost" type="button" data-details="' + s.id + '">Detalhes</button>' +
-              '<button class="btn btn-primary" type="button" data-open-booking="' + s.id + '">Reservar ' + icon('i-arrow-right') + '</button>' +
-            '</div>' +
+          '<div class="stay-meta">' +
+            '<span>' + icon('i-login') + 'Check-in ' + esc(s.checkin) + ' · Check-out ' + esc(s.checkout) + '</span>' +
+            '<button class="btn-link" type="button" data-open-booking="' + s.id + '">Reservar</button>' +
           '</div>' +
         '</article>';
     }).join('');
-    $$('.stay-media', grid).forEach(initCarousel);
 
     // opções da reserva rápida e horários do FAQ
     var select = $('[data-quickbar] select');
@@ -303,7 +255,8 @@
         g.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
 
-    var thumbs = s.images.map(function (im, i) {
+    var photos = stayPhotos(s);
+    var thumbs = photos.map(function (im, i) {
       return '<button type="button" data-thumb="' + i + '"' + (i ? '' : ' class="is-active"') + ' aria-label="Ver foto ' + (i + 1) + '">' +
         '<img src="' + A.img(im.id, 160, 160) + '" alt=""></button>';
     }).join('');
@@ -312,7 +265,7 @@
       '<button class="modal-close" type="button" data-close aria-label="Fechar">' + icon('i-close') + '</button>' +
       '<div class="dt">' +
         '<div class="dt-gallery">' +
-          '<img class="dt-main" data-dt-main src="' + A.img(s.images[0].id, 1200, 1300) + '" alt="' + esc(s.images[0].alt) + '">' +
+          '<img class="dt-main" data-dt-main src="' + A.img(photos[0].id, 1200, 1300) + '" alt="' + esc(photos[0].alt) + '">' +
           '<div class="dt-thumbs">' + thumbs + '</div>' +
         '</div>' +
         '<div class="dt-body">' +
@@ -339,7 +292,7 @@
     var main = $('[data-dt-main]', dlg);
     $$('[data-thumb]', dlg).forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var im = s.images[Number(btn.getAttribute('data-thumb'))];
+        var im = photos[Number(btn.getAttribute('data-thumb'))];
         main.src = A.img(im.id, 1200, 1300);
         main.alt = im.alt;
         $$('[data-thumb]', dlg).forEach(function (b) { b.classList.toggle('is-active', b === btn); });
@@ -353,12 +306,18 @@
 
   /* ---------------- Galeria + lightbox ---------------- */
   var lbIndex = 0;
+  /** URL de uma foto da galeria: arquivo local ("src") ou Unsplash ("id"). */
+  function galleryUrl(g, large) {
+    if (g.src) return g.src;
+    return large ? A.img(g.id, 2000) : A.img(g.id, g.w, g.h);
+  }
+
   function renderGallery() {
     var box = $('[data-gallery]');
     if (!box) return;
     box.innerHTML = cfg.gallery.map(function (g, i) {
       return '<button class="masonry-item" type="button" data-reveal style="--d:' + (i % 3) + '" data-lb="' + i + '" aria-label="Ampliar: ' + esc(g.alt) + '">' +
-        '<img src="' + A.img(g.id, g.w, g.h) + '" width="' + g.w + '" height="' + g.h + '" alt="' + esc(g.alt) + '" loading="lazy">' +
+        '<img src="' + galleryUrl(g, false) + '" width="' + g.w + '" height="' + g.h + '" alt="' + esc(g.alt) + '" loading="lazy" style="aspect-ratio:' + g.w + '/' + g.h + ';object-fit:cover">' +
         '<span class="zoom">' + icon('i-expand') + '</span></button>';
     }).join('');
   }
@@ -369,7 +328,7 @@
     var g = cfg.gallery[lbIndex];
     var dlg = $('#lightbox');
     var im = $('[data-lb-img]', dlg);
-    im.src = A.img(g.id, 2000);
+    im.src = galleryUrl(g, true);
     im.alt = g.alt;
     $('[data-lb-caption]', dlg).textContent = g.alt;
     $('[data-lb-count]', dlg).textContent = String(lbIndex + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
@@ -414,7 +373,8 @@
         if (host && host.id !== 'booking-modal') host.close();
         A.booking.open({
           stayId: el.getAttribute('data-open-booking') || null,
-          breakfast: el.hasAttribute('data-breakfast')
+          breakfast: el.hasAttribute('data-breakfast'),
+          horse: el.hasAttribute('data-horse')
         }, host ? null : el);
         return;
       }

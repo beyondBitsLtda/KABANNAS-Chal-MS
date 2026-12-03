@@ -172,6 +172,7 @@
       checkin: null, checkout: null, hover: null,
       viewY: now.getFullYear(), viewM: now.getMonth(),
       breakfast: !!(opts && opts.breakfast),
+      horse: !!(opts && opts.horse),
       decoration: 'escapada', phrase: '', notes: '',
       guest: { name: '', email: '', phone: '', arrival: '' },
       consent: false,
@@ -228,7 +229,7 @@
     var opts = cfg.stays.map(function (s) {
       return '<div class="stay-opt">' +
         '<input type="radio" name="bk-stay" id="bk-stay-' + s.id + '" value="' + s.id + '"' + (s.id === state.stayId ? ' checked' : '') + '>' +
-        '<label for="bk-stay-' + s.id + '"><img src="' + A.img(s.images[0].id, 160, 160) + '" alt="">' +
+        '<label for="bk-stay-' + s.id + '"><img src="' + A.img((s.cover || s.images[0]).id, 160, 160) + '" alt="">' +
         '<span><strong>' + esc(s.name) + '</strong><small>a partir de ' + brl(s.promoPrice, true) + '</small></span></label></div>';
     }).join('');
     return '' +
@@ -380,6 +381,7 @@
         '<label for="bk-decor-' + d.id + '"><strong>' + esc(d.name) + '</strong><small>' + desc + '</small></label></div>';
     }).join('');
     var e = state.errors;
+    var hz = cfg.extras.horse;
     return '' +
       '<div class="bk-block">' +
         '<h3 class="bk-h">Extras</h3>' +
@@ -389,6 +391,13 @@
           '<span><strong>' + esc(bf.name) + '</strong><span class="opt-desc">' + esc(bf.desc) + '</span></span>' +
           '<span class="opt-right"><span><span class="price">' + brl(bf.price, true) + '</span> <small class="muted">' + esc(bf.unit) + '</small></span>' +
             '<span class="switch"><input type="checkbox" id="bk-breakfast" aria-label="Incluir ' + esc(bf.name) + '"' + (state.breakfast ? ' checked' : '') + '><span></span></span>' +
+          '</span>' +
+        '</label>' +
+        '<label class="opt-card' + (state.horse ? ' is-on' : '') + '" data-horse-card>' +
+          '<img src="' + hz.image + '" alt="">' +
+          '<span><strong>' + esc(hz.name) + '</strong><span class="opt-desc">' + esc(hz.desc) + '</span></span>' +
+          '<span class="opt-right"><span><span class="price">A combinar</span></span>' +
+            '<span class="switch"><input type="checkbox" id="bk-horse" aria-label="Incluir ' + esc(hz.name) + '"' + (state.horse ? ' checked' : '') + '><span></span></span>' +
           '</span>' +
         '</label>' +
       '</div>' +
@@ -463,6 +472,7 @@
       ['Hóspedes', '2 adultos (casal)'],
       ['Decoração', decoTxt],
       ['Kit café da manhã', state.breakfast ? plural(q.bfQty, 'manhã', 'manhãs') : 'Não incluído'],
+      ['Passeio a cavalo', state.horse ? 'Sim — horário e valor a combinar' : 'Não incluído'],
       ['Titular', state.guest.name],
       ['Contato', state.guest.phone + ' · ' + state.guest.email]
     ];
@@ -508,6 +518,7 @@
       'Check-out: ' + fmtNum(r.checkout) + ' (' + plural(r.nights, 'noite', 'noites') + ')\n' +
       'Decoração: ' + r.decoration.name + (r.decoration.phrase ? ' — "' + r.decoration.phrase + '"' : '') + '\n' +
       (r.breakfast ? 'Kit café da manhã: sim\n' : '') +
+      (r.horse ? 'Passeio a cavalo: sim (horário e valor a combinar)\n' : '') +
       'Total: ' + brl(r.total) + ' | Sinal: ' + brl(r.payNow) + ' (' + (r.payment === 'pix' ? 'Pix' : 'cartão') + ')';
   }
 
@@ -563,7 +574,7 @@
     var r = state.result;
 
     var html = '' +
-      '<div class="sum-media"><img src="' + A.img(stay.images[0].id, 720, 450) + '" alt=""><span class="stay-tag">' + icon(stay.icon) + esc(stay.type) + '</span></div>' +
+      '<div class="sum-media"><img src="' + A.img((stay.cover || stay.images[0]).id, 720, 450) + '" alt=""><span class="stay-tag">' + icon(stay.icon) + esc(stay.type) + '</span></div>' +
       '<h3 class="sum-name">' + esc(stay.name) + '</h3>' +
       '<div class="sum-dates">' +
         '<div><small>Check-in</small><strong>' + (s.checkin ? fmtShort(s.checkin) : '—') + '</strong><span>a partir das ' + esc(stay.checkin) + '</span></div>' +
@@ -574,6 +585,7 @@
       html += '<ul class="sum-lines" role="list">' +
         '<li><span>' + plural(r.nights, 'noite', 'noites') + ' de hospedagem</span><span>' + brl(r.lodging) + '</span></li>' +
         (r.breakfast ? '<li><span>Kit café da manhã</span><span>' + brl(r.breakfastTotal) + '</span></li>' : '') +
+        (r.horse ? '<li><span>Passeio a cavalo</span><span class="muted">a combinar</span></li>' : '') +
         '<li><span>Decoração</span><span class="incl">Inclusa</span></li></ul>' +
         '<div class="sum-total"><span>Total</span><strong>' + brl(r.total) + '</strong></div>' +
         '<div class="sum-deposit">' +
@@ -591,6 +603,7 @@
         '<li><span>' + plural(q.nights.length, 'noite', 'noites') + ' de hospedagem</span><span>' + brl(q.lodging) + '</span></li>' +
         '<li><div class="sum-nights" style="width:100%">' + breakdown + '</div></li>' +
         (q.bfQty ? '<li><span>Kit café da manhã × ' + q.bfQty + '</span><span>' + brl(q.bfTotal) + '</span></li>' : '') +
+        (state.horse ? '<li><span>Passeio a cavalo</span><span class="muted">a combinar</span></li>' : '') +
         '<li><span>Decoração: ' + esc(deco.name) + '</span><span class="incl">' + (deco.id === 'nenhuma' ? '—' : 'Inclusa') + '</span></li>' +
         '<li><span>Hóspedes</span><span>2 adultos</span></li>' +
       '</ul>' +
@@ -712,6 +725,7 @@
       nights: q.nights.length,
       lodging: q.lodging,
       breakfast: state.breakfast,
+      horse: state.horse,
       breakfastTotal: q.bfTotal,
       decoration: { id: deco.id, name: deco.name, phrase: state.decoration === 'surpresa' ? state.phrase.trim() : (deco.phrase || '') },
       notes: state.notes.trim(),
@@ -783,6 +797,11 @@
         var card = $('[data-bf-card]', root);
         if (card) card.classList.toggle('is-on', t.checked);
         renderSummary(); renderFoot();
+      } else if (t.id === 'bk-horse') {
+        state.horse = t.checked;
+        var hcard = $('[data-horse-card]', root);
+        if (hcard) hcard.classList.toggle('is-on', t.checked);
+        renderSummary();
       } else if (t.name === 'bk-decor') {
         state.decoration = t.value;
         var pf = $('[data-phrase-field]', root);
@@ -841,7 +860,7 @@
     var body = list.length ? list.map(function (r) {
       var stay = ui.getStay(r.stayId) || cfg.stays[0];
       return '<article class="res-card">' +
-        '<div class="res-top"><img src="' + A.img(stay.images[0].id, 200, 200) + '" alt="">' +
+        '<div class="res-top"><img src="' + A.img((stay.cover || stay.images[0]).id, 200, 200) + '" alt="">' +
           '<div><div class="res-meta"><span class="res-code">' + esc(r.code) + '</span>' + statusBadge(r.status) + '</div>' +
           '<h4>' + esc(r.stayName) + '</h4>' +
           '<p>' + fmtShort(r.checkin) + ' → ' + fmtShort(r.checkout) + ' · ' + plural(r.nights, 'noite', 'noites') + '</p>' +
